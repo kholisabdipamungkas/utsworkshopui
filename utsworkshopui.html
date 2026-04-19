@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flux — The AI Workspace Built for Modern Teams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── VARIABLES ─── */
+    :root {
+      --cream:    #F7F2EB;
+      --cream-2:  #EDE6D8;
+      --navy:     #0C1A2E;
+      --navy-2:   #152238;
+      --terra:    #C06B45;
+      --terra-lt: #D4896A;
+      --gold:     #C9A05A;
+      --muted:    #7A8599;
+      --border:   rgba(12,26,46,.12);
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'Outfit', sans-serif;
+      --ease: cubic-bezier(.23,1,.32,1);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background:var(--cream); color:var(--navy);
+      font-family:var(--font-body); overflow-x:hidden; cursor:none;
+    }
+
+    /* ─── PROGRESS BAR ─── */
+    #prog {
+      position:fixed; top:0; left:0; height:3px; width:0%;
+      background:linear-gradient(90deg,var(--terra),var(--gold));
+      z-index:9999; transition:width .1s linear;
+    }
+
+    /* ─── CURSOR ─── */
+    #cdot {
+      position:fixed; width:8px; height:8px; border-radius:50%;
+      background:var(--terra); pointer-events:none; z-index:9998;
+      transform:translate(-50%,-50%);
+    }
+    #cring {
+      position:fixed; width:40px; height:40px; border-radius:50%;
+      border:1.5px solid var(--terra); pointer-events:none; z-index:9997;
+      transform:translate(-50%,-50%);
+      transition:width .25s var(--ease),height .25s var(--ease),border-color .25s;
+      mix-blend-mode:multiply;
+    }
+    body.hov #cdot { width:4px; height:4px; }
+    body.hov #cring { width:60px; height:60px; border-color:var(--gold); }
+
+    /* ─── NAVBAR ─── */
+    nav#nb {
+      position:fixed; top:0; left:0; right:0; z-index:900;
+      height:64px; display:flex; align-items:center; justify-content:space-between;
+      padding:0 5%; background:var(--cream); border-bottom:1px solid var(--border);
+      transition:background .4s,box-shadow .4s;
+    }
+    nav#nb.sc {
+      background:rgba(247,242,235,.95);
+      box-shadow:0 4px 32px rgba(12,26,46,.08);
+      backdrop-filter:blur(12px);
+    }
+    .logo {
+      font-family:var(--font-display); font-size:22px; font-weight:700;
+      letter-spacing:.06em; text-transform:uppercase;
+      color:var(--navy); text-decoration:none;
+    }
+    .nlinks { display:flex; gap:40px; list-style:none; }
+    .nlinks a {
+      font-size:13px; font-weight:500; letter-spacing:.04em;
+      text-decoration:none; color:var(--navy); position:relative; padding-bottom:2px;
+    }
+    .nlinks a::after {
+      content:''; position:absolute; bottom:0; left:0;
+      height:1.5px; width:0; background:var(--terra);
+      transition:width .35s var(--ease);
+    }
+    .nlinks a:hover::after { width:100%; }
+    .nsignup {
+      font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      text-decoration:none; color:#fff; background:var(--navy);
+      padding:10px 24px; border:2px solid var(--navy);
+      transition:background .35s,border-color .35s;
+    }
+    .nsignup:hover { background:var(--terra); border-color:var(--terra); }
+    .hbg {
+      display:none; flex-direction:column; gap:5px; cursor:pointer;
+    }
+    .hbg span {
+      display:block; width:26px; height:2px; background:var(--navy);
+      border-radius:2px; transition:all .3s;
+    }
+    .hbg.op span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+    .hbg.op span:nth-child(2) { opacity:0; }
+    .hbg.op span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+    #mob {
+      display:none; position:fixed; top:64px; left:0; right:0;
+      background:var(--cream); border-bottom:1px solid var(--border);
+      padding:28px 5% 32px; flex-direction:column; gap:20px;
+      z-index:899; box-shadow:0 16px 40px rgba(12,26,46,.1);
+    }
+    #mob.op { display:flex; }
+    #mob a { font-size:15px; font-weight:500; text-decoration:none; color:var(--navy); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height:100vh; padding-top:64px;
+      display:flex; flex-direction:column; align-items:center;
+      position:relative; overflow:hidden; background:var(--cream);
+    }
+    #hero::after {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+      z-index:0;
+    }
+    .sh { position:absolute; pointer-events:none; }
+    .sc1 { width:130px;height:130px;border-radius:50%;border:2px solid var(--terra);opacity:.22;top:100px;left:5%;animation:fy 7s ease-in-out infinite; }
+    .sc2 { width:70px;height:70px;border-radius:50%;border:2px solid var(--gold);opacity:.28;bottom:22%;right:8%;animation:fy 9s ease-in-out infinite 1.5s; }
+    .sc3 { width:90px;height:90px;border-radius:50%;border:2px solid var(--navy);opacity:.1;bottom:28%;left:12%;animation:fy 8s ease-in-out infinite 3s; }
+    .st1 { width:90px;height:90px;background:var(--terra);opacity:.16;clip-path:polygon(50% 0%,100% 100%,0% 100%);bottom:30%;left:6%;animation:fy 6s ease-in-out infinite 2s; }
+    .st2 { width:60px;height:60px;background:var(--navy);opacity:.12;clip-path:polygon(50% 100%,100% 0%,0% 0%);top:18%;right:14%;animation:fy 10s ease-in-out infinite .8s; }
+    .ss1 { width:72px;height:72px;background:var(--navy);opacity:.85;top:100px;right:7%;animation:sp 18s linear infinite; }
+    .ss2 { width:44px;height:44px;background:var(--terra);opacity:.55;bottom:26%;right:18%;animation:sp 24s linear infinite reverse; }
+    .sd { width:12px;height:12px;border-radius:50%;background:var(--navy); }
+    .sd1 { top:31%;left:19%;animation:pu 3s ease-in-out infinite; }
+    .sd2 { bottom:24%;left:26%;animation:pu 3s ease-in-out infinite 1s; }
+    .sd3 { top:42%;right:22%;background:var(--terra);animation:pu 3s ease-in-out infinite 2s; }
+    @keyframes fy { 0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)} }
+    @keyframes sp  { to{transform:rotate(360deg)} }
+    @keyframes pu  { 0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.6);opacity:.3} }
+
+    .hero-in {
+      position:relative; z-index:2;
+      display:flex; flex-direction:column; align-items:center;
+      text-align:center; padding:72px 24px 0;
+    }
+    .hlabel {
+      font-size:11px; font-weight:600; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--terra); margin-bottom:20px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .hlabel::before,.hlabel::after { content:''; display:inline-block; width:32px; height:1px; background:var(--terra); }
+    .hh1 {
+      font-family:var(--font-display);
+      font-size:clamp(42px,6.5vw,82px);
+      font-weight:700; line-height:1.08; letter-spacing:-.02em;
+      color:var(--navy); max-width:800px; margin-bottom:24px;
+    }
+    .hh1 em { font-style:italic; color:var(--terra); }
+    .hsub {
+      font-size:clamp(15px,1.6vw,17px); line-height:1.8; color:var(--muted);
+      max-width:500px; margin-bottom:40px; font-weight:300;
+    }
+    .btn-p {
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+      text-decoration:none; color:#fff; background:var(--navy);
+      padding:16px 38px; position:relative; overflow:hidden;
+      transition:color .35s var(--ease);
+    }
+    .btn-p::before {
+      content:''; position:absolute; inset:0; background:var(--terra);
+      transform:translateX(-105%); transition:transform .45s var(--ease);
+    }
+    .btn-p:hover::before { transform:translateX(0); }
+    .btn-p span,.btn-p .arr { position:relative; z-index:1; }
+    .btn-p:hover .arr { transform:translateX(4px); }
+    .arr { transition:transform .35s; }
+
+    .hmedia {
+      position:relative; z-index:2; margin-top:56px;
+      width:min(720px,88%); aspect-ratio:16/9;
+      background:#fff; border:1px solid var(--border);
+      box-shadow:0 24px 80px rgba(12,26,46,.12);
+    }
+    .hmedia-in {
+      width:100%; height:100%;
+      background:linear-gradient(135deg,var(--cream-2),#e8dfd0);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:12px;
+    }
+    /* dashboard mockup inside media */
+    .dash-preview {
+      width:85%; height:75%; background:var(--navy);
+      border-radius:6px; padding:12px; display:flex; gap:8px; overflow:hidden;
+    }
+    .dash-sidebar {
+      width:22%; background:var(--navy-2); border-radius:4px; padding:8px;
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .dash-sb-item {
+      height:8px; border-radius:3px; background:rgba(255,255,255,.15);
+    }
+    .dash-sb-item:first-child { background:var(--terra); width:70%; }
+    .dash-sb-item:nth-child(2) { width:85%; }
+    .dash-sb-item:nth-child(3) { width:60%; }
+    .dash-sb-item:nth-child(4) { width:75%; margin-top:6px; }
+    .dash-main {
+      flex:1; display:flex; flex-direction:column; gap:8px;
+    }
+    .dash-topbar {
+      height:24px; background:var(--navy-2); border-radius:4px;
+      display:flex; align-items:center; padding:0 8px; gap:6px;
+    }
+    .dash-dot { width:6px; height:6px; border-radius:50%; }
+    .dash-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .dash-card {
+      background:var(--navy-2); border-radius:4px; padding:8px;
+      display:flex; flex-direction:column; gap:5px;
+    }
+    .dash-card-line { height:6px; border-radius:2px; background:rgba(255,255,255,.12); }
+    .dash-card-line.accent { background:var(--terra); width:55%; }
+    .dash-card-line.gold { background:var(--gold); width:40%; }
+    .dash-bar-area {
+      flex:1; background:var(--navy-2); border-radius:4px; padding:10px;
+      display:flex; align-items:flex-end; gap:5px;
+    }
+    .dash-bar {
+      flex:1; border-radius:2px 2px 0 0; background:rgba(255,255,255,.18);
+      transition:height .3s;
+    }
+    .dash-bar.hi { background:var(--terra); }
+    .dash-bar.med { background:var(--gold); }
+
+    .play {
+      width:64px; height:64px; border-radius:50%;
+      background:var(--navy);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:transform .3s var(--ease),background .3s;
+      position:absolute;
+    }
+    .play:hover { transform:scale(1.12); background:var(--terra); }
+    .play::after {
+      content:''; border-style:solid;
+      border-width:10px 0 10px 18px;
+      border-color:transparent transparent transparent #fff;
+      margin-left:3px;
+    }
+    .mlab { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500; position:absolute; bottom:18px; }
+
+    .htesti {
+      position:relative; z-index:2;
+      margin:56px auto 0; padding:0 24px 80px;
+      max-width:640px; text-align:center;
+    }
+    .htesti blockquote {
+      font-family:var(--font-display); font-size:clamp(17px,2vw,22px);
+      font-style:italic; line-height:1.7; color:var(--navy);
+      margin-bottom:20px; position:relative;
+      transition:opacity .3s ease;
+    }
+    .htesti blockquote::before {
+      content:'\201C'; font-size:80px; line-height:0;
+      position:absolute; top:32px; left:-24px;
+      color:var(--terra); opacity:.18; font-family:Georgia,serif;
+    }
+    .htesti cite {
+      font-size:11px; font-weight:600; letter-spacing:.14em;
+      text-transform:uppercase; color:var(--muted);
+      transition:opacity .3s ease;
+    }
+    .cdots { display:flex; gap:8px; justify-content:center; margin-top:20px; }
+    .cdots button {
+      width:8px; height:8px; border-radius:50%; background:var(--muted);
+      border:none; cursor:pointer; padding:0; opacity:.4; transition:all .3s;
+    }
+    .cdots button.on { background:var(--terra); opacity:1; width:24px; border-radius:4px; }
+
+    /* ─── DARK SECTION ─── */
+    #dark {
+      display:grid; grid-template-columns:1fr 1fr;
+      background:var(--navy); min-height:520px;
+      position:relative; overflow:hidden;
+    }
+    #dark::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(192,107,69,.12),transparent);
+      pointer-events:none;
+    }
+    .dtxt {
+      padding:clamp(56px,7vw,100px) clamp(32px,5vw,72px);
+      display:flex; flex-direction:column; justify-content:center; gap:24px;
+      position:relative; z-index:1;
+    }
+    .slabel { font-size:10px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--terra); }
+    .dtxt h2 {
+      font-family:var(--font-display);
+      font-size:clamp(30px,3.5vw,46px); font-weight:700; line-height:1.18; color:#fff;
+    }
+    .dtxt h2 em { font-style:italic; color:var(--terra-lt); }
+    .dtxt p { font-size:15px; line-height:1.85; color:rgba(255,255,255,.52); font-weight:300; max-width:400px; }
+    .dtxt p+p { color:rgba(255,255,255,.35); font-size:14px; }
+    .tagrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
+    .tg {
+      font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+      padding:7px 16px; border:1px solid rgba(255,255,255,.18); color:rgba(255,255,255,.6);
+      cursor:default; transition:all .3s;
+    }
+    .tg:hover { border-color:var(--terra); color:var(--terra); }
+    .dvis {
+      display:flex; align-items:center; justify-content:center;
+      padding:56px 48px; position:relative; z-index:1;
+    }
+    /* Kanban board visual */
+    .kanban {
+      display:flex; gap:10px; width:320px;
+    }
+    .kc {
+      flex:1; background:rgba(255,255,255,.06); border-radius:6px; padding:10px;
+      display:flex; flex-direction:column; gap:7px;
+    }
+    .kc-title {
+      font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+      color:rgba(255,255,255,.4); margin-bottom:4px; padding-bottom:6px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .kcard {
+      background:rgba(255,255,255,.1); border-radius:4px; padding:8px;
+      display:flex; flex-direction:column; gap:5px;
+      transition:transform .3s var(--ease);
+    }
+    .dvis:hover .kcard:nth-child(2) { transform:translateY(-4px); }
+    .dvis:hover .kcard:nth-child(3) { transform:translateY(-2px); }
+    .kcard-line { height:5px; border-radius:2px; background:rgba(255,255,255,.2); }
+    .kcard-line.a { background:var(--terra); width:60%; }
+    .kcard-line.b { width:80%; }
+    .kcard-line.c { width:45%; }
+    .kcard-tag {
+      font-size:8px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--terra); background:rgba(192,107,69,.15);
+      padding:2px 6px; border-radius:2px; align-self:flex-start; margin-top:2px;
+    }
+    .kcard-tag.gold { color:var(--gold); background:rgba(201,160,90,.15); }
+    .kcard-tag.lt { color:rgba(255,255,255,.5); background:rgba(255,255,255,.08); }
+
+    /* ─── FEATURES ─── */
+    #feats {
+      background:var(--cream-2);
+      padding:clamp(72px,8vw,120px) clamp(20px,5vw,80px);
+    }
+    .sec-hdr { text-align:center; max-width:580px; margin:0 auto 64px; }
+    .sec-hdr h2 {
+      font-family:var(--font-display);
+      font-size:clamp(32px,4vw,52px); font-weight:700; line-height:1.15;
+      color:var(--navy); margin:12px 0 16px;
+    }
+    .sec-hdr h2 em { font-style:italic; color:var(--terra); }
+    .sec-hdr .tline {
+      font-family:'Libre Baskerville',Georgia,serif;
+      font-style:italic; font-size:15px; color:var(--muted); line-height:1.7;
+    }
+    .fgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .fcard {
+      background:#fff; padding:36px 28px 32px;
+      border:1px solid var(--border); position:relative; overflow:hidden;
+      transition:transform .4s var(--ease),box-shadow .4s var(--ease);
+      cursor:default; perspective:600px;
+    }
+    .fcard::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg,var(--terra),var(--gold));
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .4s var(--ease);
+    }
+    .fcard:hover { transform:translateY(-8px); box-shadow:0 24px 56px rgba(12,26,46,.1); }
+    .fcard:hover::after { transform:scaleX(1); }
+    .fib { width:88px; height:88px; background:var(--navy); display:flex; align-items:center; justify-content:center; margin-bottom:24px; transition:background .35s; }
+    .fcard:hover .fib { background:var(--terra); }
+    /* Feature icons as SVG inline */
+    .fib svg { width:34px; height:34px; fill:none; stroke:#fff; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .35s var(--ease); }
+    .fcard:hover .fib svg { transform:rotate(10deg) scale(1.05); }
+    .fcard h3 { font-size:14px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; }
+    .fcard p { font-size:13px; line-height:1.75; color:var(--muted); margin-bottom:20px; font-weight:300; }
+    .sm {
+      font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+      text-decoration:none; color:var(--terra);
+      display:inline-flex; align-items:center; gap:6px; transition:gap .3s;
+    }
+    .sm:hover { gap:12px; }
+    .sm::after { content:'→'; }
+
+    /* ─── SPLIT ─── */
+    #split { display:grid; grid-template-columns:1fr 1fr; min-height:520px; }
+    .sleft {
+      background:var(--navy-2); display:flex; align-items:center; justify-content:center;
+      padding:64px; position:relative; overflow:hidden;
+    }
+    .sleft::before {
+      content:''; position:absolute;
+      width:300px; height:300px; border-radius:50%;
+      border:60px solid rgba(192,107,69,.08); top:-80px; right:-80px;
+    }
+    /* timeline visual */
+    .timeline {
+      width:260px; display:flex; flex-direction:column; gap:0;
+      position:relative; z-index:1;
+    }
+    .tl-item {
+      display:flex; gap:16px; align-items:flex-start;
+      padding-bottom:24px; position:relative;
+    }
+    .tl-item:not(:last-child)::after {
+      content:''; position:absolute; left:11px; top:24px;
+      width:2px; height:calc(100% - 8px); background:rgba(255,255,255,.12);
+    }
+    .tl-dot {
+      width:24px; height:24px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:9px; font-weight:700; color:#fff;
+    }
+    .tl-dot.active { background:var(--terra); box-shadow:0 0 0 6px rgba(192,107,69,.2); }
+    .tl-dot.done { background:var(--gold); }
+    .tl-dot.pend { background:rgba(255,255,255,.15); }
+    .tl-body { padding-top:2px; }
+    .tl-title { font-size:12px; font-weight:600; color:#fff; margin-bottom:4px; }
+    .tl-desc { font-size:11px; color:rgba(255,255,255,.4); line-height:1.5; }
+    .tl-badge {
+      display:inline-block; font-size:8px; font-weight:700; letter-spacing:.1em;
+      text-transform:uppercase; padding:2px 8px; border-radius:2px; margin-top:5px;
+    }
+    .tl-badge.live { background:rgba(192,107,69,.25); color:var(--terra-lt); }
+    .tl-badge.done { background:rgba(201,160,90,.2); color:var(--gold); }
+    .tl-badge.soon { background:rgba(255,255,255,.08); color:rgba(255,255,255,.4); }
+
+    .sright {
+      background:var(--cream); padding:clamp(48px,6vw,96px);
+      display:flex; flex-direction:column; justify-content:center; gap:20px;
+    }
+    .sright .slabel { color:var(--terra); }
+    .sright h2 {
+      font-family:var(--font-display);
+      font-size:clamp(28px,3.2vw,42px); font-weight:700; line-height:1.2; color:var(--navy);
+    }
+    .sright h2 em { font-style:italic; }
+    .sright p { font-size:15px; line-height:1.85; color:var(--muted); font-weight:300; }
+    .btn-o {
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+      text-decoration:none; color:var(--navy);
+      padding:14px 30px; border:2px solid var(--navy);
+      align-self:flex-start; transition:all .35s var(--ease);
+    }
+    .btn-o:hover { background:var(--navy); color:#fff; }
+
+    /* ─── STATS ─── */
+    #stats {
+      background:var(--terra); padding:56px 5%;
+      display:grid; grid-template-columns:repeat(3,1fr); gap:20px; text-align:center;
+    }
+    .snum {
+      font-family:var(--font-display);
+      font-size:clamp(40px,5vw,64px); font-weight:700; color:#fff; line-height:1;
+    }
+    .snlb { font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.7); margin-top:8px; }
+
+    /* ─── TRIAL ─── */
+    #trial {
+      background:var(--cream-2); padding:clamp(80px,10vw,140px) 24px;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    #trial .slabel { color:var(--terra); margin-bottom:12px; }
+    #trial h2 {
+      font-family:var(--font-display);
+      font-size:clamp(28px,4vw,48px); font-weight:700; color:var(--navy);
+      text-align:center; margin-bottom:48px; line-height:1.2;
+    }
+    #trial h2 em { font-style:italic; color:var(--terra); }
+    .tform { width:100%; max-width:380px; display:flex; flex-direction:column; gap:14px; }
+    .tform input {
+      width:100%; padding:15px 18px;
+      font-family:var(--font-body); font-size:14px; font-weight:400;
+      border:1.5px solid var(--border); background:#fff; color:var(--navy); outline:none;
+      transition:border-color .3s,box-shadow .3s;
+    }
+    .tform input::placeholder { color:#bbb; }
+    .tform input:focus { border-color:var(--terra); box-shadow:0 0 0 4px rgba(192,107,69,.1); }
+    .tform input.err { border-color:#e05252; }
+    .emsg { font-size:11px; color:#e05252; margin-top:4px; display:none; padding-left:2px; }
+    .emsg.sh { display:block; }
+    .btn-s {
+      width:100%; padding:16px;
+      font-family:var(--font-body); font-size:12px;
+      font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+      color:#fff; background:var(--navy); border:none; cursor:pointer;
+      position:relative; overflow:hidden; transition:background .35s var(--ease);
+    }
+    .btn-s::before {
+      content:''; position:absolute; inset:0; background:var(--terra);
+      transform:translateY(105%); transition:transform .45s var(--ease);
+    }
+    .btn-s:hover::before { transform:translateY(0); }
+    .btn-s span { position:relative; z-index:1; }
+    .tnote { font-size:11px; color:var(--muted); margin-top:14px; text-align:center; letter-spacing:.04em; }
+    /* trust badges */
+    .trust-row {
+      display:flex; gap:32px; margin-top:40px; align-items:center; flex-wrap:wrap; justify-content:center;
+    }
+    .trust-item { display:flex; align-items:center; gap:8px; opacity:.55; }
+    .trust-item svg { width:18px; height:18px; fill:none; stroke:var(--navy); stroke-width:1.8; }
+    .trust-label { font-size:11px; font-weight:600; letter-spacing:.06em; color:var(--navy); }
+
+    /* ─── FOOTER ─── */
+    footer { background:var(--navy); color:#fff; position:relative; overflow:hidden; }
+    .ftop {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;
+      padding:32px 5%; border-bottom:1px solid rgba(255,255,255,.07);
+    }
+    .fnl,.fnr { display:flex; gap:28px; flex-wrap:wrap; }
+    .fnl a,.fnr a {
+      font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      text-decoration:none; color:rgba(255,255,255,.45); transition:color .3s;
+    }
+    .fnl a:hover,.fnr a:hover { color:var(--terra); }
+    .fbrand {
+      font-family:var(--font-display); font-size:32px; font-weight:700;
+      letter-spacing:.12em; text-transform:uppercase; color:#fff; flex-shrink:0;
+    }
+    .fdot { width:10px; height:10px; border-radius:50%; background:var(--terra); }
+    .fdrow {
+      display:flex; gap:10px; justify-content:center; padding:28px 5%;
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .fdrow span { width:10px; height:10px; border-radius:50%; background:#fff; opacity:.5; }
+    .fdrow span:first-child { opacity:1; background:var(--terra); }
+    .fgeo { height:280px; position:relative; overflow:hidden; }
+    .fg { position:absolute; pointer-events:none; }
+    .fbot {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+      padding:18px 5%; border-top:1px solid rgba(255,255,255,.05);
+    }
+    .fcopy { font-size:10px; letter-spacing:.1em; color:rgba(255,255,255,.3); }
+    .fls { display:flex; gap:18px; }
+    .fls a { font-size:10px; letter-spacing:.08em; color:rgba(255,255,255,.3); text-decoration:none; transition:color .3s; }
+    .fls a:hover { color:var(--terra); }
+
+    /* ─── REVEAL ─── */
+    .rv { opacity:0; transform:translateY(40px); transition:opacity .8s var(--ease),transform .8s var(--ease); }
+    .rvl { opacity:0; transform:translateX(-40px); transition:opacity .8s var(--ease),transform .8s var(--ease); }
+    .rvr { opacity:0; transform:translateX(40px); transition:opacity .8s var(--ease),transform .8s var(--ease); }
+    .rv.up,.rvl.up,.rvr.up { opacity:1; transform:translate(0); }
+    .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+    /* ─── RESPONSIVE ─── */
+    @media(max-width:860px) {
+      .nlinks,.nsignup{display:none} .hbg{display:flex}
+      #dark{grid-template-columns:1fr} .dvis{min-height:260px}
+      #split{grid-template-columns:1fr} .sleft{min-height:280px}
+      #stats{grid-template-columns:1fr;gap:36px}
+      .ftop{flex-direction:column;align-items:flex-start}
+      .trust-row{gap:20px}
+    }
+    @media(max-width:1024px) { .fgrid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:560px) {
+      .fgrid{grid-template-columns:1fr}
+      .ss1,.sc1{display:none}
+      .hh1{font-size:38px}
+      .kanban{width:260px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="prog"></div>
+<div id="cdot"></div>
+<div id="cring"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav id="nb">
+  <a href="#" class="logo">Flux</a>
+  <ul class="nlinks">
+    <li><a href="#feats">Features</a></li>
+    <li><a href="#dark">Why Flux</a></li>
+    <li><a href="#split">How It Works</a></li>
+    <li><a href="#trial">Pricing</a></li>
+  </ul>
+  <a href="#trial" class="nsignup">Start Free</a>
+  <div class="hbg" id="hbg"><span></span><span></span><span></span></div>
+</nav>
+<div id="mob">
+  <a href="#feats">Features</a>
+  <a href="#dark">Why Flux</a>
+  <a href="#split">How It Works</a>
+  <a href="#trial">Pricing</a>
+  <a href="#trial" class="nsignup" style="align-self:flex-start">Start Free</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="sh sc1"></div>
+  <div class="sh sc2"></div>
+  <div class="sh sc3"></div>
+  <div class="sh st1"></div>
+  <div class="sh st2"></div>
+  <div class="sh ss1"></div>
+  <div class="sh ss2"></div>
+  <div class="sh sd sd1"></div>
+  <div class="sh sd sd2"></div>
+  <div class="sh sd sd3"></div>
+
+  <div class="hero-in rv">
+    <p class="hlabel">Introducing Flux 2.0</p>
+    <h1 class="hh1">Where Teams Do Their<br /><em>Best</em> Work Together</h1>
+    <p class="hsub">Flux unifies your projects, communication, and AI assistance into one elegant workspace — so your team can focus on what actually matters.</p>
+    <a href="#trial" class="btn-p"><span>Start for Free</span><span class="arr">→</span></a>
+  </div>
+
+  <div class="hmedia rv d2">
+    <div class="hmedia-in" style="position:relative;">
+      <!-- Dashboard mockup -->
+      <div class="dash-preview">
+        <div class="dash-sidebar">
+          <div class="dash-sb-item"></div>
+          <div class="dash-sb-item"></div>
+          <div class="dash-sb-item"></div>
+          <div class="dash-sb-item"></div>
+          <div class="dash-sb-item"></div>
+          <div class="dash-sb-item"></div>
+        </div>
+        <div class="dash-main">
+          <div class="dash-topbar">
+            <div class="dash-dot" style="background:var(--terra)"></div>
+            <div class="dash-dot" style="background:var(--gold)"></div>
+            <div class="dash-dot" style="background:rgba(255,255,255,.3)"></div>
+          </div>
+          <div class="dash-cards">
+            <div class="dash-card">
+              <div class="dash-card-line accent"></div>
+              <div class="dash-card-line"></div>
+              <div class="dash-card-line" style="width:70%"></div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-line gold"></div>
+              <div class="dash-card-line" style="width:60%"></div>
+              <div class="dash-card-line" style="width:80%"></div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card-line" style="background:rgba(255,255,255,.3);width:50%"></div>
+              <div class="dash-card-line" style="width:90%"></div>
+              <div class="dash-card-line" style="width:65%"></div>
+            </div>
+          </div>
+          <div class="dash-bar-area">
+            <div class="dash-bar" style="height:40%"></div>
+            <div class="dash-bar hi" style="height:70%"></div>
+            <div class="dash-bar" style="height:55%"></div>
+            <div class="dash-bar med" style="height:85%"></div>
+            <div class="dash-bar" style="height:50%"></div>
+            <div class="dash-bar hi" style="height:65%"></div>
+            <div class="dash-bar" style="height:45%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="play" id="playBtn"></div>
+      <p class="mlab">Watch the 90-second demo</p>
+    </div>
+  </div>
+
+  <div class="htesti rv d3">
+    <blockquote id="tq">"Flux cut our project handoff time by 60%. It's the first tool our entire team actually enjoys using every single day."</blockquote>
+    <cite id="tc">Anisa Wahyuni, VP of Product at Gokomodo</cite>
+    <div class="cdots">
+      <button class="on" data-i="0"></button>
+      <button data-i="1"></button>
+      <button data-i="2"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DARK / WHY FLUX ═══ -->
+<section id="dark">
+  <div class="dtxt rvl">
+    <p class="slabel">Why Choose Flux</p>
+    <h2>One workspace.<br /><em>Zero</em> context switching.</h2>
+    <p>Most teams juggle five different tools just to ship one project. Flux replaces the chaos with a single, intelligent hub — tasks, docs, chat, and AI insights all connected seamlessly.</p>
+    <p>No more copy-pasting updates between apps. No more "can you check the other channel?" Flux keeps everything — and everyone — in sync.</p>
+    <div class="tagrow">
+      <span class="tg">Startups</span>
+      <span class="tg">Scale-ups</span>
+      <span class="tg">Enterprise</span>
+    </div>
+  </div>
+  <div class="dvis rvr">
+    <!-- Kanban board illustration -->
+    <div class="kanban">
+      <div class="kc">
+        <div class="kc-title">To Do</div>
+        <div class="kcard">
+          <div class="kcard-line a"></div>
+          <div class="kcard-line b"></div>
+          <div class="kcard-tag">Design</div>
+        </div>
+        <div class="kcard">
+          <div class="kcard-line" style="width:75%"></div>
+          <div class="kcard-line c"></div>
+          <div class="kcard-tag lt">Research</div>
+        </div>
+      </div>
+      <div class="kc">
+        <div class="kc-title">In Progress</div>
+        <div class="kcard">
+          <div class="kcard-line a"></div>
+          <div class="kcard-line b"></div>
+          <div class="kcard-tag">Dev</div>
+        </div>
+        <div class="kcard">
+          <div class="kcard-line" style="width:65%"></div>
+          <div class="kcard-line b"></div>
+          <div class="kcard-tag gold">Review</div>
+        </div>
+        <div class="kcard">
+          <div class="kcard-line c"></div>
+          <div class="kcard-tag lt">QA</div>
+        </div>
+      </div>
+      <div class="kc">
+        <div class="kc-title">Done</div>
+        <div class="kcard">
+          <div class="kcard-line" style="width:80%;background:var(--gold)"></div>
+          <div class="kcard-line b"></div>
+          <div class="kcard-tag gold">✓ Shipped</div>
+        </div>
+        <div class="kcard">
+          <div class="kcard-line" style="width:55%;background:var(--gold)"></div>
+          <div class="kcard-tag gold">✓ Shipped</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section id="feats">
+  <div class="sec-hdr rv">
+    <p class="slabel">What We Offer</p>
+    <h2>Everything your team<br />needs to <em>ship faster</em></h2>
+    <p class="tline">"Flux is the tool I wish we had when we were scaling — it would have saved us months of coordination pain."</p>
+  </div>
+  <div class="fgrid">
+
+    <!-- Feature 1: AI Assistant -->
+    <div class="fcard rv d1">
+      <div class="fib">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2"/><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="1"/></svg>
+      </div>
+      <h3>AI Co-Pilot</h3>
+      <p>Your built-in AI assistant writes briefs, summarizes threads, drafts PRDs, and auto-assigns tasks — so your team spends less time admin and more time building.</p>
+      <a href="#trial" class="sm">Explore AI</a>
+    </div>
+
+    <!-- Feature 2: Real-time collab -->
+    <div class="fcard rv d2">
+      <div class="fib">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      </div>
+      <h3>Live Collaboration</h3>
+      <p>Edit documents, comment on tasks, and brainstorm in real time with your entire team — even across timezones. Changes sync instantly, no refresh needed.</p>
+      <a href="#trial" class="sm">See It Live</a>
+    </div>
+
+    <!-- Feature 3: Smart Automation -->
+    <div class="fcard rv d3">
+      <div class="fib">
+        <svg viewBox="0 0 24 24"><polyline points="13 2 13 9 20 9"/><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9l7 7v9a2 2 0 0 1-2 2z"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+      </div>
+      <h3>Smart Automations</h3>
+      <p>Build no-code workflows that handle recurring work automatically — deadline reminders, status updates, approvals, and Slack notifications. Set it once, forget it.</p>
+      <a href="#trial" class="sm">Build Workflows</a>
+    </div>
+
+    <!-- Feature 4: Analytics -->
+    <div class="fcard rv d4">
+      <div class="fib">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><polyline points="2 20 22 20"/></svg>
+      </div>
+      <h3>Team Analytics</h3>
+      <p>Track velocity, spot bottlenecks, and forecast delivery dates with visual dashboards your whole org can understand — from ICs to the C-suite.</p>
+      <a href="#trial" class="sm">View Reports</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ SPLIT / HOW IT WORKS ═══ -->
+<section id="split">
+  <div class="sleft rvl">
+    <!-- Timeline / progress visual -->
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot done">✓</div>
+        <div class="tl-body">
+          <div class="tl-title">Connect your tools</div>
+          <div class="tl-desc">Import from Jira, Notion, Asana, or start fresh in minutes.</div>
+          <span class="tl-badge done">Completed</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot active">2</div>
+        <div class="tl-body">
+          <div class="tl-title">Invite your team</div>
+          <div class="tl-desc">Add members, set permissions, and assign roles in one click.</div>
+          <span class="tl-badge live">In Progress</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pend">3</div>
+        <div class="tl-body">
+          <div class="tl-title">Activate AI features</div>
+          <div class="tl-desc">Let Flux's AI learn your workflows and start saving hours.</div>
+          <span class="tl-badge soon">Up Next</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pend">4</div>
+        <div class="tl-body">
+          <div class="tl-title">Ship faster</div>
+          <div class="tl-desc">Watch your team's output — and morale — go through the roof.</div>
+          <span class="tl-badge soon">Coming Soon</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sright rvr">
+    <p class="slabel">How It Works</p>
+    <h2>Up and running in<br /><em>under 10 minutes</em></h2>
+    <p>Flux is designed to feel familiar from day one. Whether you're migrating from another tool or starting fresh, onboarding takes minutes — not weeks. Our AI imports your existing data, organises it intelligently, and has your team collaborating before the coffee gets cold.</p>
+    <a href="#trial" class="btn-o">Get Started Free <span>→</span></a>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<section id="stats">
+  <div class="rv">
+    <div class="snum" data-t="12000">0</div>
+    <div class="snlb">Teams Using Flux</div>
+  </div>
+  <div class="rv d2">
+    <div class="snum" data-t="98">0</div>
+    <div class="snlb">Customer Satisfaction (%)</div>
+  </div>
+  <div class="rv d3">
+    <div class="snum" data-t="50">0</div>
+    <div class="snlb">Countries & Growing</div>
+  </div>
+</section>
+
+<!-- ═══ TRIAL ═══ -->
+<section id="trial">
+  <p class="slabel">14-Day Free Trial · No Credit Card Required</p>
+  <h2>Your team's best work<br />starts <em>right here.</em></h2>
+  <form class="tform" id="tform" novalidate>
+    <div>
+      <input type="email" id="em" placeholder="Work email address" autocomplete="email" />
+      <p class="emsg" id="eme">Please enter a valid email address.</p>
+    </div>
+    <div>
+      <input type="password" id="pw" placeholder="Create a password (min. 6 chars)" autocomplete="new-password" />
+      <p class="emsg" id="pwe">Password must be at least 6 characters.</p>
+    </div>
+    <button type="submit" class="btn-s" id="sbtn"><span id="sbtxt">Start 14-Day Free Trial</span></button>
+    <p class="tnote">By signing up you agree to our Terms of Service &amp; Privacy Policy.<br/>Cancel anytime — no questions asked.</p>
+  </form>
+
+  <!-- Trust badges -->
+  <div class="trust-row">
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="trust-label">SOC 2 Certified</span>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span class="trust-label">256-bit Encryption</span>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <span class="trust-label">GDPR Compliant</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="ftop">
+    <nav class="fnl">
+      <a href="#">Product</a>
+      <a href="#">Features</a>
+      <a href="#">Integrations</a>
+    </nav>
+    <div class="fbrand">FLUX</div>
+    <div style="display:flex;align-items:center;gap:24px">
+      <nav class="fnr">
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+        <a href="#">Support</a>
+      </nav>
+      <div class="fdot"></div>
+    </div>
+  </div>
+
+  <div class="fdrow">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="fgeo">
+    <div class="fg" style="width:100px;height:100px;background:rgba(255,255,255,.03);bottom:0;left:0"></div>
+    <div class="fg" style="width:160px;height:160px;border-radius:50%;border:2px solid rgba(255,255,255,.07);bottom:-40px;left:70px"></div>
+    <div class="fg" style="width:90px;height:90px;clip-path:polygon(50% 0%,100% 100%,0% 100%);background:rgba(255,255,255,.04);bottom:10px;left:200px"></div>
+    <div class="fg" style="width:60px;height:60px;background:rgba(192,107,69,.12);clip-path:polygon(50% 0%,100% 100%,0% 100%);bottom:60px;left:28px"></div>
+    <div class="fg" style="width:70px;height:70px;background:rgba(255,255,255,.04);bottom:80px;left:45%"></div>
+    <div class="fg" style="width:50px;height:50px;background:rgba(255,255,255,.72);bottom:100px;right:240px"></div>
+    <div class="fg" style="width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,255,255,.07);bottom:-20px;right:150px"></div>
+    <div class="fg" style="width:80px;height:80px;clip-path:polygon(50% 100%,100% 0%,0% 0%);background:rgba(255,255,255,.04);bottom:30px;right:60px"></div>
+    <div class="fg" style="width:12px;height:12px;border-radius:50%;background:#fff;right:32px;top:28px"></div>
+    <div class="fg" style="width:10px;height:10px;border-radius:50%;background:#fff;opacity:.4;bottom:18px;left:50%;transform:translateX(-50%)"></div>
+    <!-- Center tagline -->
+    <div style="position:absolute;bottom:50%;transform:translateY(50%);left:50%;margin-left:-180px;text-align:center;width:360px;">
+      <p style="font-family:var(--font-display);font-size:28px;font-style:italic;color:rgba(255,255,255,.12);letter-spacing:.04em;">Work flows, ideas grow.</p>
+    </div>
+  </div>
+
+  <div class="fbot">
+    <span class="fcopy">© 2025 – 2026 Flux Technologies · All rights reserved</span>
+    <div class="fls">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── Progress bar ── */
+const prog = document.getElementById('prog');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  prog.style.width = pct + '%';
+}, { passive:true });
+
+/* ── Custom cursor ── */
+const cdot = document.getElementById('cdot');
+const cring = document.getElementById('cring');
+let rx = 0, ry = 0, mx = 0, my = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cdot.style.cssText += `left:${mx}px;top:${my}px;`;
+}, { passive:true });
+
+(function loop() {
+  rx += (mx - rx) * .15;
+  ry += (my - ry) * .15;
+  cring.style.left = rx + 'px';
+  cring.style.top  = ry + 'px';
+  requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('a,button,.fcard,.play,.tg,.kcard').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+});
+
+/* ── Navbar ── */
+const nb = document.getElementById('nb');
+window.addEventListener('scroll', () => nb.classList.toggle('sc', window.scrollY > 20), { passive:true });
+
+/* ── Hamburger ── */
+const hbg = document.getElementById('hbg');
+const mob = document.getElementById('mob');
+hbg.addEventListener('click', () => {
+  hbg.classList.toggle('op');
+  mob.classList.toggle('op');
+});
+mob.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  hbg.classList.remove('op'); mob.classList.remove('op');
+}));
+
+/* ── Scroll reveal ── */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('up'); io.unobserve(e.target); }
+}), { threshold:.1 });
+document.querySelectorAll('.rv,.rvl,.rvr').forEach(el => io.observe(el));
+
+/* ── Hero parallax shapes ── */
+const shapes = document.querySelectorAll('.sh');
+window.addEventListener('mousemove', e => {
+  const cx = window.innerWidth/2, cy = window.innerHeight/2;
+  const dx = (e.clientX - cx) / cx, dy = (e.clientY - cy) / cy;
+  shapes.forEach((s,i) => {
+    const f = (i % 3 + 1) * 9;
+    s.style.transform = `translate(${dx*f}px,${dy*f}px)`;
+  });
+}, { passive:true });
+
+/* ── Counter ── */
+function countUp(el) {
+  const t = +el.dataset.t; let c = 0;
+  const step = t / 80;
+  const iv = setInterval(() => {
+    c = Math.min(c + step, t);
+    el.textContent = Math.floor(c).toLocaleString();
+    if (c >= t) clearInterval(iv);
+  }, 18);
+}
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); }
+}), { threshold:.5 });
+document.querySelectorAll('.snum').forEach(el => cio.observe(el));
+
+/* ── Testimonials carousel ── */
+const tqs = [
+  { q:'"Flux cut our project handoff time by 60%. It\'s the first tool our entire team actually enjoys using every single day."', c:'Anisa Wahyuni, VP of Product at Gokomodo' },
+  { q:'"We replaced Jira, Notion, AND Slack threads with Flux. Our stand-ups went from 45 minutes to 10. I can\'t go back."', c:'Reza Pratama, Engineering Lead at Kargo Technologies' },
+  { q:'"The AI co-pilot alone is worth the subscription. It wrote our entire Q4 roadmap brief in under three minutes — accurately."', c:'Sarah Okonkwo, Head of Strategy at Tanda' },
+];
+let tidx = 0;
+const tq = document.getElementById('tq');
+const tc = document.getElementById('tc');
+const dotBtns = document.querySelectorAll('.cdots button');
+
+function setT(i) {
+  tidx = i;
+  dotBtns.forEach((d,j) => d.classList.toggle('on', j===i));
+  tq.style.opacity = tc.style.opacity = '0';
+  setTimeout(() => {
+    tq.textContent = tqs[i].q;
+    tc.textContent = tqs[i].c;
+    tq.style.opacity = tc.style.opacity = '1';
+  }, 280);
+}
+dotBtns.forEach(d => d.addEventListener('click', () => setT(+d.dataset.i)));
+setInterval(() => setT((tidx + 1) % tqs.length), 5000);
+tq.style.transition = tc.style.transition = 'opacity .3s ease';
+
+/* ── Feature card tilt ── */
+document.querySelectorAll('.fcard').forEach(c => {
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5;
+    const y = (e.clientY - r.top)  / r.height - .5;
+    c.style.transform = `translateY(-8px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`;
+  });
+  c.addEventListener('mouseleave', () => c.style.transform = '');
+});
+
+/* ── Play button pulse ── */
+const pb = document.getElementById('playBtn');
+let pOn = true;
+setInterval(() => {
+  pb.style.boxShadow = pOn ? '0 0 0 14px rgba(192,107,69,.14)' : '0 0 0 0 rgba(192,107,69,0)';
+  pb.style.transition = 'box-shadow 1.2s ease';
+  pOn = !pOn;
+}, 1500);
+
+/* ── Magnetic buttons ── */
+document.querySelectorAll('.btn-p,.btn-o,.btn-s,.nsignup').forEach(b => {
+  b.addEventListener('mousemove', e => {
+    const r = b.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top  - r.height/2;
+    b.style.transform = `translate(${x*.18}px,${y*.18}px)`;
+  });
+  b.addEventListener('mouseleave', () => {
+    b.style.transform = '';
+    b.style.transition = 'transform .5s cubic-bezier(.23,1,.32,1)';
+  });
+});
+
+/* ── Form validation ── */
+const tform = document.getElementById('tform');
+const emIn = document.getElementById('em'), pwIn = document.getElementById('pw');
+const eme  = document.getElementById('eme'), pwe = document.getElementById('pwe');
+const sbtxt = document.getElementById('sbtxt'), sbtn = document.getElementById('sbtn');
+
+tform.addEventListener('submit', e => {
+  e.preventDefault();
+  let ok = true;
+  [emIn,pwIn].forEach(i => i.classList.remove('err'));
+  [eme,pwe].forEach(m => m.classList.remove('sh'));
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emIn.value.trim())) {
+    emIn.classList.add('err'); eme.classList.add('sh'); ok = false;
+  }
+  if (pwIn.value.length < 6) {
+    pwIn.classList.add('err'); pwe.classList.add('sh'); ok = false;
+  }
+  if (!ok) return;
+
+  sbtn.disabled = true;
+  sbtxt.textContent = 'Setting up your workspace…';
+  setTimeout(() => {
+    sbtxt.textContent = '✓ Welcome to Flux! Check your email.';
+    emIn.value = pwIn.value = '';
+    setTimeout(() => {
+      sbtxt.textContent = 'Start 14-Day Free Trial';
+      sbtn.disabled = false;
+    }, 3200);
+  }, 1800);
+});
+
+/* ── Animate kanban cards on hover ── */
+const dvis = document.querySelector('.dvis');
+if (dvis) {
+  const kcards = dvis.querySelectorAll('.kcard');
+  dvis.addEventListener('mouseenter', () => {
+    kcards.forEach((k,i) => {
+      k.style.transition = `transform ${0.4 + i*0.06}s cubic-bezier(.23,1,.32,1)`;
+    });
+  });
+}
+</script>
+</body>
+</html>
